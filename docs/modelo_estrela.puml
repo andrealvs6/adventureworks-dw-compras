@@ -1,0 +1,102 @@
+@startuml modelo_estrela
+hide circle
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor<<fato>> #FDEBD0
+  BorderColor<<fato>> #B9770E
+  BackgroundColor<<dim>> #EAF2F8
+  BorderColor<<dim>> #2E86C1
+}
+
+entity "dw.fato_compra" as fato <<fato>> {
+  * pedido_id : integer  <<PK, degenerada>>
+  * linha_id : integer   <<PK>>
+  --
+  * produto_sk : integer <<FK>>
+  * fornecedor_sk : integer <<FK>>
+  * funcionario_sk : integer <<FK>>
+  * transportadora_sk : integer <<FK>>
+  * situacao_sk : smallint <<FK>>
+  * data_pedido_sk : integer <<FK>>
+    data_envio_sk : integer <<FK>>
+  * data_prevista_sk : integer <<FK>>
+  --
+  revisao_pedido : smallint
+  qtd_pedida : smallint
+  qtd_recebida : numeric
+  qtd_rejeitada : numeric
+  qtd_aceita : numeric (calculada)
+  preco_unitario : numeric
+  custo_padrao_na_compra : numeric
+  frete_rateado : numeric
+  imposto_rateado : numeric
+  valor_item : numeric (calculada)
+  custo_total_item : numeric (calculada)
+  dias_ate_envio : integer
+  lote_id : integer
+}
+
+entity "dw.dim_calendario" as cal <<dim>> {
+  * data_sk : integer <<PK>> (AAAAMMDD)
+  --
+  data : date
+  ano / semestre / trimestre
+  mes / nome_mes / ano_mes
+  dia / dia_semana / nome_dia
+  fim_de_semana : boolean
+}
+
+entity "dw.dim_fornecedor (SCD 2)" as forn <<dim>> {
+  * fornecedor_sk : integer <<PK>>
+  --
+  fornecedor_id : integer
+  numero_conta / nome (tipo 1)
+  classificacao_credito (tipo 2)
+  faixa_credito
+  preferencial (tipo 2)
+  cadastro_ativo (tipo 2)
+  valido_de / valido_ate
+  versao_atual : boolean
+}
+
+entity "dw.dim_produto" as prod <<dim>> {
+  * produto_sk : integer <<PK>>
+  --
+  produto_id : integer
+  codigo / nome / cor
+  categoria / subcategoria
+  origem_produto
+  custo_padrao / preco_lista
+}
+
+entity "dw.dim_funcionario" as func <<dim>> {
+  * funcionario_sk : integer <<PK>>
+  --
+  funcionario_id : integer
+  nome_completo / cargo
+  data_admissao / em_atividade
+}
+
+entity "dw.dim_transportadora" as transp <<dim>> {
+  * transportadora_sk : integer <<PK>>
+  --
+  transportadora_id : integer
+  nome / taxa_base / taxa_por_libra
+}
+
+entity "dw.dim_situacao" as sit <<dim>> {
+  * situacao_sk : smallint <<PK>>
+  --
+  descricao
+  efetiva / encerrada
+}
+
+prod   ||--o{ fato
+forn   ||--o{ fato
+func   ||--o{ fato
+transp ||--o{ fato
+sit    ||--o{ fato
+cal    ||--o{ fato : data_pedido
+cal    |o--o{ fato : data_envio
+cal    ||--o{ fato : data_prevista
+@enduml

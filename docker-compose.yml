@@ -1,0 +1,67 @@
+name: dw-compras
+
+x-saude: &saude
+  interval: 10s
+  timeout: 5s
+  retries: 30
+
+services:
+  origem:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${SQLSERVER_SENHA:?rode scripts/gerar_env.py}
+    ports: ["127.0.0.1:14500:1433"]
+    volumes:
+      - origem-dados:/var/opt/mssql
+      - ./backup:/var/opt/mssql/backup:ro
+    healthcheck:
+      <<: *saude
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' -b -o /dev/null"]
+      start_period: 40s
+
+  armazem:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: dw_admin
+      POSTGRES_PASSWORD: ${POSTGRES_SENHA:?rode scripts/gerar_env.py}
+      POSTGRES_DB: compras
+    ports: ["127.0.0.1:15432:5432"]
+    volumes:
+      - armazem-dados:/var/lib/postgresql/data
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/01-airflow.sql:ro
+    healthcheck:
+      <<: *saude
+      test: ["CMD-SHELL", "pg_isready -U dw_admin -d compras"]
+
+  airflow:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    user: "${AIRFLOW_UID:-50000}:0"
+    environment:
+      AIRFLOW_USUARIO: ${AIRFLOW_USUARIO:?rode scripts/gerar_env.py}
+      AIRFLOW_SENHA: ${AIRFLOW_SENHA:?rode scripts/gerar_env.py}
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__DAGS_FOLDER: /app/orquestracao
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: America/Sao_Paulo
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: ${AIRFLOW_USUARIO}:admin
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_PASSWORDS_FILE: /opt/airflow/senhas.json
+      POSTGRES_SENHA: ${POSTGRES_SENHA}
+      AIRFLOW_CONN_ORIGEM_MSSQL: '{"conn_type": "mssql", "host": "origem", "port": 1433, "login": "sa", "password": "${SQLSERVER_SENHA}", "schema": "AdventureWorks2022"}'
+      AIRFLOW_CONN_DW_POSTGRES: '{"conn_type": "postgres", "host": "armazem", "port": 5432, "login": "dw_admin", "password": "${POSTGRES_SENHA}", "schema": "compras"}'
+    ports: ["127.0.0.1:8090:8080"]
+    volumes:
+      - airflow-home:/opt/airflow
+      - ./relatorios:/opt/airflow/relatorios
+    depends_on:
+      origem: {condition: service_healthy}
+      armazem: {condition: service_healthy}
+
+volumes:
+  origem-dados:
+  armazem-dados:
+  airflow-home:

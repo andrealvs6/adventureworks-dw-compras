@@ -1,0 +1,7 @@
+*
+!requirements.txt
+!pipeline/
+!banco/
+!orquestracao/
+!docker/entrypoint.sh
+**/__pycache__

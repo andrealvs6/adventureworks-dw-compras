@@ -1,0 +1,61 @@
+graph estrela {
+  layout=neato; overlap=false; splines=true; bgcolor="white"; pad=0.3;
+  node [shape=plain, fontname="Helvetica", fontsize=11];
+  edge [color="#566573", penwidth=1.4, fontname="Helvetica", fontsize=9, fontcolor="#566573"];
+
+  fato [pos="0,0!", label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#B9770E" bgcolor="#FDEBD0">
+   <tr><td bgcolor="#B9770E"><font color="white"><b>dw.fato_compra</b></font></td></tr>
+   <tr><td align="left"><i>grão: item do pedido de compra</i></td></tr>
+   <tr><td align="left"><b>PK</b> pedido_id (degenerada), linha_id</td></tr>
+   <tr><td align="left"><b>FK</b> produto_sk · fornecedor_sk · funcionario_sk</td></tr>
+   <tr><td align="left"><b>FK</b> transportadora_sk · situacao_sk</td></tr>
+   <tr><td align="left"><b>FK</b> data_pedido_sk · data_envio_sk · data_prevista_sk</td></tr>
+   <tr><td align="left">qtd_pedida · qtd_recebida · qtd_rejeitada · qtd_aceita*</td></tr>
+   <tr><td align="left">preco_unitario · custo_padrao_na_compra</td></tr>
+   <tr><td align="left">frete_rateado · imposto_rateado</td></tr>
+   <tr><td align="left">valor_item* · custo_total_item* · dias_ate_envio</td></tr>
+   <tr><td align="left"><font point-size="9">* coluna calculada</font></td></tr></table>>];
+
+  cal [pos="0,4.2!", label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#2E86C1" bgcolor="#EAF2F8">
+   <tr><td bgcolor="#2E86C1"><font color="white"><b>dw.dim_calendario</b></font></td></tr>
+   <tr><td align="left"><b>PK</b> data_sk (AAAAMMDD)</td></tr>
+   <tr><td align="left">data · ano · semestre · trimestre</td></tr>
+   <tr><td align="left">mes · nome_mes · ano_mes</td></tr>
+   <tr><td align="left">dia · dia_semana · nome_dia · fim_de_semana</td></tr></table>>];
+
+  forn [pos="6.2,2.4!", label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#2E86C1" bgcolor="#EAF2F8">
+   <tr><td bgcolor="#2E86C1"><font color="white"><b>dw.dim_fornecedor (SCD 2)</b></font></td></tr>
+   <tr><td align="left"><b>PK</b> fornecedor_sk</td></tr>
+   <tr><td align="left">fornecedor_id · numero_conta · nome</td></tr>
+   <tr><td align="left">classificacao_credito · faixa_credito</td></tr>
+   <tr><td align="left">preferencial · cadastro_ativo</td></tr>
+   <tr><td align="left">valido_de · valido_ate · versao_atual</td></tr></table>>];
+
+  prod [pos="6.2,-2.4!", label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#2E86C1" bgcolor="#EAF2F8">
+   <tr><td bgcolor="#2E86C1"><font color="white"><b>dw.dim_produto</b></font></td></tr>
+   <tr><td align="left"><b>PK</b> produto_sk</td></tr>
+   <tr><td align="left">produto_id · codigo · nome · cor</td></tr>
+   <tr><td align="left">categoria · subcategoria · origem_produto</td></tr>
+   <tr><td align="left">custo_padrao · preco_lista</td></tr></table>>];
+
+  sit [pos="0,-4.0!", label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#2E86C1" bgcolor="#EAF2F8">
+   <tr><td bgcolor="#2E86C1"><font color="white"><b>dw.dim_situacao</b></font></td></tr>
+   <tr><td align="left"><b>PK</b> situacao_sk</td></tr>
+   <tr><td align="left">descricao · efetiva · encerrada</td></tr></table>>];
+
+  func [pos="-6.2,-2.4!", label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#2E86C1" bgcolor="#EAF2F8">
+   <tr><td bgcolor="#2E86C1"><font color="white"><b>dw.dim_funcionario</b></font></td></tr>
+   <tr><td align="left"><b>PK</b> funcionario_sk</td></tr>
+   <tr><td align="left">funcionario_id · nome_completo · cargo</td></tr>
+   <tr><td align="left">data_admissao · em_atividade</td></tr></table>>];
+
+  transp [pos="-6.2,2.4!", label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#2E86C1" bgcolor="#EAF2F8">
+   <tr><td bgcolor="#2E86C1"><font color="white"><b>dw.dim_transportadora</b></font></td></tr>
+   <tr><td align="left"><b>PK</b> transportadora_sk</td></tr>
+   <tr><td align="left">transportadora_id · nome</td></tr>
+   <tr><td align="left">taxa_base · taxa_por_libra</td></tr></table>>];
+
+  cal -- fato [label="pedido · envio · prevista\n(3 papéis)"];
+  forn -- fato [label="1:N"]; prod -- fato [label="1:N"]; sit -- fato [label="1:N"];
+  func -- fato [label="1:N"]; transp -- fato [label="1:N"];
+}
