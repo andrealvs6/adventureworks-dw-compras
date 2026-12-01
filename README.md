@@ -119,9 +119,10 @@ python -m pytest testes/test_integracao_postgres.py # carga completa, incrementa
 
 ## Referências
 
-- KIMBALL, R.; ROSS, M. *The Data Warehouse Toolkit*. 3. ed. Wiley, 2013 (Star Schema, dimensões com papéis, SCD tipo 2).
-- INMON, W. H. *Building the Data Warehouse*. 4. ed. Wiley, 2005 (ODS).
+- ELMASRI, R.; NAVATHE, S. B. *Sistemas de banco de dados*. 7. ed. Pearson, 2018 (conceito de DW).
+- KIMBALL, R. et al. *The Data Warehouse Lifecycle Toolkit*. 2. ed. Wiley, 2008 (Star Schema, dimensões com papéis, SCD tipo 2).
+- KIMBALL, R.; CASERTA, J. *The Data Warehouse ETL Toolkit*. Wiley, 2004 (ETL incremental).
+- INMON, W. H.; IMHOFF, C.; SOUSA, R. *Corporate Information Factory*. 2. ed. Wiley, 2001 (ODS).
+- WANG, R. Y.; STRONG, D. M. Beyond accuracy: what data quality means to data consumers. *Journal of Management Information Systems*, v. 12, n. 4, 1996 (qualidade de dados).
 - Apache Airflow 3 — Dynamic Task Mapping: https://airflow.apache.org/docs/
 - Microsoft — AdventureWorks sample databases: https://github.com/microsoft/sql-server-samples
-- Projeto estudado como ponto de partida: *adventureworks-dw* (DW de vendas com Airflow). A
-  arquitetura de captura, o modelo, a DAG e a camada de qualidade deste projeto foram redesenhados.
